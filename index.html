@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090611"><title>Для Marjona ♡</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090611;color:#fff}
+body{min-height:100svh;overflow:hidden;font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 45%,#32152e,#160d20 48%,#080710)}
+canvas{display:block}#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0}.shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 28%,#05040bbd)}
+main{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;padding:24px}
+.scene{width:min(92vw,760px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(12px,2.5vh,22px)}
+.eyebrow,.timer,.footer{font:9px Arial,sans-serif;letter-spacing:.4em;text-transform:uppercase;color:#e4bfd4}
+h1{margin:0;font-size:clamp(40px,8vw,76px);font-weight:400;font-style:italic;color:#ffe5f0;text-shadow:0 0 30px #ff75ad55}
+.copy{max-width:440px;color:#dfc8d7;font-size:clamp(14px,2vw,17px);line-height:1.7}
+.stage{width:min(78vw,370px);height:min(48vh,390px);min-height:250px}.stage canvas{width:100%;height:100%}
+.progress{width:min(210px,55vw);height:2px;background:#ffffff20;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#fa8dbb,#ffe1ee);box-shadow:0 0 12px #ff75ad}
+button{border:1px solid #f7b6d3a8;border-radius:50px;padding:14px 27px;background:#ffffff0b;color:#ffe5f0;font:9px Arial,sans-serif;letter-spacing:.26em;cursor:pointer;backdrop-filter:blur(10px);transition:.25s}
+button:active{transform:scale(.96)}button:disabled{opacity:.4;cursor:default}
+.hidden{display:none!important}.letter{width:min(88vw,480px);padding:clamp(22px,5vw,42px);border:1px solid #f8c5dd55;background:linear-gradient(145deg,#fff9fc12,#f4b7d308);box-shadow:0 15px 70px #0008,inset 0 0 35px #ffb8d41a;backdrop-filter:blur(12px);animation:rise 1.2s both}
+.letter h2{font-size:clamp(32px,7vw,54px);font-style:italic;font-weight:400;color:#ffe1ed;margin:12px 0}.letter p,.final-note{font-size:clamp(14px,2vw,17px);line-height:1.8;color:#ecd8e3}
+.rose-wrap{width:min(76vw,360px);height:min(48vh,390px);min-height:250px}.rose-wrap canvas,.rose-wrap svg{width:100%;height:100%;overflow:visible}
+.signature{font-size:clamp(48px,10vw,86px);font-style:italic;background:linear-gradient(90deg,#ffe6f1,#ff83b6,#fff2f7);-webkit-background-clip:text;background-clip:text;color:transparent;animation:glow 3s infinite alternate}
+.footer{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#9d7d94;font-size:8px;opacity:.55}
+@keyframes roseBloom{0%{opacity:0;transform:translateY(45px) scale(.48);filter:blur(9px)}65%{opacity:1;transform:translateY(-4px) scale(1.04);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}\n@keyframes rise{from{opacity:0;transform:translateY(20px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}@keyframes glow{to{filter:drop-shadow(0 0 20px #ff78b4aa)}}
+@media(min-width:700px){.scene{gap:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="fx"></canvas><div class="shade"></div><main><section class="scene" id="scene">
+<div class="eyebrow" id="eyebrow">A LITTLE SOMETHING FOR YOU</div>
+<h1 id="heading">Для тебя, Marjona</h1><p class="copy" id="intro">Розовые песчинки на земле. Через несколько секунд они превратятся в письмо.</p>
+<div class="stage" id="stage"><canvas id="art"></canvas></div>
+<div class="timer" id="timer">03:00</div><div class="progress" id="progress"><span id="bar"></span></div>
+<button id="open" disabled>ПИСЬМО СОБИРАЕТСЯ</button>
+<div class="letter hidden" id="letter"><div class="eyebrow">A LETTER FOR YOU</div><h2>Дорогая Marjona</h2><p>Пусть в твоей жизни всегда будет место для счастья, тёплых моментов и маленьких чудес. Ты заслуживаешь самого прекрасного. ♡</p><button id="grow">ОТКРЫТЬ МАЛЕНЬКОЕ ЧУДО</button></div>
+<div class="rose-wrap hidden" id="roseWrap"><canvas id="rose"></canvas></div>
+<div class="signature hidden" id="signature">Marjona</div><p class="final-note hidden" id="finalNote">Пусть каждый твой день расцветает чем-то прекрасным. ♡</p>
+<button id="again" class="hidden">ПОСМОТРЕТЬ ЕЩЁ РАЗ</button>
+</section></main><div class="footer">MADE WITH CARE · FOR MARJONA</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),art=$('art'),ac=art.getContext('2d'),fx=$('fx'),fc=fx.getContext('2d');
+let W,H,D,stars=[],dots=[],mode='sand',start=performance.now();const duration=4000,rand=(a,b)=>a+Math.random()*(b-a);
+function fit(c,ctx,w,h){c.width=w*D;c.height=h*D;ctx.setTransform(D,0,0,D,0,0)}
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;fit(fx,fc,W,H);let r=art.getBoundingClientRect();fit(art,ac,r.width,r.height);stars=Array.from({length:Math.min(220,W*H/3300)},()=>({x:Math.random()*W,y:Math.random()*H,r:rand(.3,1.3),a:rand(.1,.7),p:rand(0,6.28)}))}
+function add(x,y,color,size){dots.push({x,y,color,size,p:rand(0,6.28)})}
+function sand(){
+ dots=[];
+ let r=art.getBoundingClientRect(),w=r.width,h=r.height,c=w/2,ground=h*.78;
+ // A low, soft mound of glowing pink sand resting on the ground.
+ for(let i=0;i<1150;i++){
+   let x=rand(w*.16,w*.84), dx=(x-c)/(w*.34);
+   let moundTop=ground-h*.22*Math.sqrt(Math.max(0,1-dx*dx));
+   let y=rand(moundTop,ground+rand(0,5));
+   if(y<=ground+2) add(x,y,Math.random()<.28?'#ff80b7':'#f8cde0',rand(.55,1.6));
+ }
+ // A few loose grains around the mound, like sparkling dust on the floor.
+ for(let i=0;i<180;i++){
+   let x=rand(w*.08,w*.92),y=rand(ground-5,ground+18);
+   add(x,y,Math.random()<.5?'#ff9ac6':'#ffe3ef',rand(.45,1.15));
+ }
+}
+function envelope(){dots=[];let r=art.getBoundingClientRect(),w=r.width,h=r.height,c=w/2,y=h/2,ew=Math.min(w*.72,260),eh=ew*.65,l=c-ew/2,rr=c+ew/2,t=y-eh/2,b=y+eh/2;
+const line=(x1,y1,x2,y2,col)=>{for(let i=0;i<=90;i++){let q=i/90;add(x1+(x2-x1)*q+rand(-.5,.5),y1+(y2-y1)*q+rand(-.5,.5),col,rand(.6,1.5))}};
+line(l,t,rr,t,'#ffe2ef');line(rr,t,rr,b,'#ffe2ef');line(rr,b,l,b,'#ffe2ef');line(l,b,l,t,'#ffe2ef');line(l,t,c,y+5,'#ffd5e8');line(rr,t,c,y+5,'#ffd5e8');
+for(let i=0;i<430;i++)add(rand(l,rr),rand(t,b),Math.random()<.25?'#ff82b7':'#eac9dd',rand(.5,1.3))}
+function paint(now){let r=art.getBoundingClientRect(),w=r.width,h=r.height;ac.clearRect(0,0,w,h);for(let p of dots){let a=.65+.35*Math.sin(now*.002+p.p);ac.globalAlpha=a;ac.beginPath();ac.arc(p.x,p.y,p.size,0,7);ac.fillStyle=p.color;ac.shadowBlur=6;ac.shadowColor=p.color;ac.fill()}ac.globalAlpha=1;ac.shadowBlur=0}
+function background(now){fc.clearRect(0,0,W,H);for(let s of stars){fc.beginPath();fc.arc(s.x,s.y,s.r,0,7);fc.fillStyle=`rgba(255,225,242,${s.a*(.7+.3*Math.sin(now*.001+s.p))})`;fc.fill()}}
+function loop(now){background(now);if(mode==='sand'){let elapsed=now-start,sec=Math.ceil(Math.max(0,duration-elapsed)/1000);$('timer').textContent=`00:${String(sec).padStart(2,'0')}`;$('bar').style.width=Math.min(100,elapsed/duration*100)+'%';paint(now);if(elapsed>=duration){mode='envelope';envelope();$('heading').textContent='Тебе письмо';$('intro').textContent='Розовые песчинки сложились в маленькое послание.';$('timer').classList.add('hidden');$('progress').classList.add('hidden');$('open').disabled=false;$('open').textContent='ОТКРЫТЬ ПИСЬМО'}}else if(mode==='envelope')paint(now);requestAnimationFrame(loop)}
+function openLetter(){if(mode!=='envelope')return;mode='letter';$('eyebrow').classList.add('hidden');$('heading').classList.add('hidden');$('intro').classList.add('hidden');$('stage').classList.add('hidden');$('open').classList.add('hidden');$('letter').classList.remove('hidden')}
+function rose(){
+ mode='rose';
+ $('letter').classList.add('hidden');
+ $('roseWrap').classList.remove('hidden');
+ $('signature').classList.remove('hidden');
+ $('finalNote').classList.remove('hidden');
+ $('again').classList.remove('hidden');
+ $('roseWrap').innerHTML = `
+ <svg viewBox="0 0 360 430" role="img" aria-label="Реалистичная розовая роза" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="stemG" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#174b35"/><stop offset=".45" stop-color="#4c9b61"/><stop offset="1" stop-color="#153d2e"/></linearGradient>
+   <linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8acb83"/><stop offset=".4" stop-color="#317c4b"/><stop offset="1" stop-color="#123c2c"/></linearGradient>
+   <radialGradient id="outerPetal" cx="35%" cy="28%" r="78%"><stop stop-color="#ffd5e5"/><stop offset=".35" stop-color="#f58ab2"/><stop offset=".75" stop-color="#c93670"/><stop offset="1" stop-color="#762044"/></radialGradient>
+   <radialGradient id="midPetal" cx="42%" cy="24%" r="80%"><stop stop-color="#fff0f5"/><stop offset=".28" stop-color="#ffb5cf"/><stop offset=".7" stop-color="#ed568d"/><stop offset="1" stop-color="#a51f55"/></radialGradient>
+   <radialGradient id="innerPetal" cx="40%" cy="20%" r="80%"><stop stop-color="#ffeaf2"/><stop offset=".38" stop-color="#ff9fc2"/><stop offset="1" stop-color="#c32d68"/></radialGradient>
+   <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+   <filter id="glow"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <ellipse cx="180" cy="395" rx="56" ry="9" fill="#ff72aa" opacity=".12" filter="url(#softShadow)"/>
+  <!-- Stem -->
+  <path d="M181 205 C174 267 192 320 178 390" fill="none" stroke="#102f25" stroke-width="13" stroke-linecap="round" opacity=".45"/>
+  <path d="M181 205 C174 267 192 320 178 390" fill="none" stroke="url(#stemG)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M179 300 C140 264 95 271 83 295 C111 321 151 319 179 300Z" fill="url(#leafG)" stroke="#174b35" stroke-width="1.5"/>
+  <path d="M179 300 Q132 292 88 294" fill="none" stroke="#b0d99a" stroke-width="1.5" opacity=".7"/>
+  <path d="M183 342 C218 304 265 308 278 333 C249 357 213 361 183 342Z" fill="url(#leafG)" stroke="#174b35" stroke-width="1.5"/>
+  <path d="M184 342 Q231 333 272 333" fill="none" stroke="#b0d99a" stroke-width="1.5" opacity=".7"/>
+  <path d="M144 250 L133 235 L146 239 L151 224 L158 241Z" fill="#347d4b"/>
+  <path d="M207 263 L217 246 L220 261 L235 260 L221 274Z" fill="#347d4b"/>
+  <!-- Sepals -->
+  <g fill="#276c43"><path d="M180 207 Q139 196 132 166 Q163 176 180 207Z"/><path d="M181 207 Q213 178 234 180 Q221 205 181 207Z"/><path d="M179 207 Q170 171 181 151 Q196 180 179 207Z"/></g>
+  <!-- Outer petals -->
+  <g class="petal-outer" stroke="#9e2b59" stroke-width="1.1">
+   <path d="M180 202 C112 214 72 171 91 111 C103 72 143 76 164 111 C180 139 185 173 180 202Z" fill="url(#outerPetal)"/>
+   <path d="M180 202 C244 218 292 176 274 116 C260 73 220 76 198 111 C181 139 176 173 180 202Z" fill="url(#outerPetal)"/>
+   <path d="M180 198 C121 178 111 120 140 84 C161 58 188 77 194 112 C201 148 194 180 180 198Z" fill="url(#outerPetal)"/>
+   <path d="M180 198 C239 177 249 123 220 85 C199 58 173 77 166 112 C159 148 166 180 180 198Z" fill="url(#outerPetal)"/>
+  </g>
+  <!-- Middle curled petals -->
+  <g stroke="#bd3c70" stroke-width="1">
+   <path d="M180 191 C130 185 116 146 137 113 C153 88 179 104 184 133 C190 158 188 178 180 191Z" fill="url(#midPetal)"/>
+   <path d="M180 191 C229 184 244 146 223 113 C207 88 181 104 176 133 C170 158 172 178 180 191Z" fill="url(#midPetal)"/>
+   <path d="M180 184 C143 158 150 116 173 100 C193 88 208 113 200 142 C195 162 188 176 180 184Z" fill="url(#midPetal)"/>
+   <path d="M180 184 C217 158 210 116 187 100 C167 88 152 113 160 142 C165 162 172 176 180 184Z" fill="url(#midPetal)"/>
+  </g>
+  <!-- Tight central spiral -->
+  <g stroke="#b52e65" stroke-width="1">
+   <path d="M180 174 C153 166 151 139 168 124 C183 111 201 125 197 143 C194 158 182 162 174 153 C168 146 176 137 183 141" fill="none" stroke="#b52e65" stroke-width="13" stroke-linecap="round"/>
+   <path d="M180 174 C153 166 151 139 168 124 C183 111 201 125 197 143 C194 158 182 162 174 153 C168 146 176 137 183 141" fill="none" stroke="url(#innerPetal)" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <!-- Delicate petal highlights -->
+  <g fill="none" stroke="#ffe7f0" stroke-linecap="round" opacity=".5">
+   <path d="M103 116 Q111 89 135 91" stroke-width="2"/><path d="M257 116 Q249 89 225 91" stroke-width="2"/>
+   <path d="M142 116 Q153 99 165 108" stroke-width="1.7"/><path d="M218 116 Q207 99 195 108" stroke-width="1.7"/>
+  </g>
+  <g fill="#ffd4e5" opacity=".75" filter="url(#glow)"><circle cx="80" cy="140" r="2"/><circle cx="270" cy="151" r="1.7"/><circle cx="120" cy="55" r="1.4"/><circle cx="239" cy="64" r="1.8"/></g>
+ </svg>`;
+ $('roseWrap').querySelector('svg').style.animation='roseBloom 2.4s cubic-bezier(.2,.75,.25,1) both';
+}
+function replay(){mode='sand';start=performance.now();$('eyebrow').classList.remove('hidden');$('heading').classList.remove('hidden');$('intro').classList.remove('hidden');$('stage').classList.remove('hidden');$('letter').classList.add('hidden');$('roseWrap').classList.add('hidden');$('signature').classList.add('hidden');$('finalNote').classList.add('hidden');$('again').classList.add('hidden');$('timer').classList.remove('hidden');$('progress').classList.remove('hidden');$('bar').style.width='0';$('open').classList.remove('hidden');$('open').disabled=true;$('open').textContent='ПИСЬМО СОБИРАЕТСЯ';$('heading').textContent='Для тебя, Marjona';$('intro').textContent='Розовые песчинки на земле. Через несколько секунд они превратятся в письмо.';sand()}
+$('open').onclick=openLetter;$('grow').onclick=rose;$('again').onclick=replay;addEventListener('resize',()=>{resize();if(mode==='sand')sand();if(mode==='envelope')envelope()});resize();sand();requestAnimationFrame(loop);
+})();
+</script></body></html>
