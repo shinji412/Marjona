@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="uz" style="background:#090306;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#090306">
+    <title>Sen uchun, Marjona ♥</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: #090306 !important;
+            background: radial-gradient(circle at 50% 42%, #240915 0%, #090306 85%) !important;
+            color: #fff1f2;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .serif {
+            font-family: "New York", Georgia, "Times New Roman", Times, serif;
+        }
+
+        #petals-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(225, 29, 72, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate3d(-50%, -50%, 0);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulseGlow 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: translate3d(-50%, -50%, 0) scale(0.9); opacity: 0.65; }
+            100% { transform: translate3d(-50%, -50%, 0) scale(1.15); opacity: 1; }
+        }
+
+        .stage {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            transform: translate3d(0, 20px, 0) scale(0.96);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .stage.visible {
+            display: flex;
+        }
+
+        .stage.active {
+            display: flex;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .stage-inner {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .subtitle {
+            font-size: 0.72rem;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: #e5be82;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .title-main {
+            font-size: clamp(2rem, 8.5vw, 2.8rem);
+            font-weight: 400;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #ffffff 15%, #fecdd3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .desc-muted {
+            font-size: 0.95rem;
+            color: #fda4af;
+            opacity: 0.85;
+            font-weight: 300;
+            margin-bottom: 30px;
+            letter-spacing: 0.04em;
+        }
+
+        /* КОНВЕРТ */
+        .envelope-wrapper {
+            position: relative;
+            width: 270px;
+            height: 178px;
+            margin: 4px auto 34px;
+            cursor: pointer;
+            -webkit-perspective: 1000px;
+            perspective: 1000px;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:active {
+            transform: scale(0.97);
+        }
+
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #2d0f1d, #19060e);
+            border: 1px solid rgba(229, 190, 130, 0.45);
+            border-radius: 14px;
+            box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.9),
+                        0 0 30px rgba(225, 29, 72, 0.25);
+            overflow: hidden;
+        }
+
+        .envelope-card-preview {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 10px;
+            height: 144px;
+            background: linear-gradient(180deg, #fff8f9 0%, #ffe4e8 100%);
+            border-radius: 8px;
+            border: 1px solid rgba(229, 190, 130, 0.65);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 16px;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
+        }
+
+        .envelope-card-preview span {
+            color: #881337;
+            font-size: 1.08rem;
+            font-weight: 600;
+        }
+
+        .envelope-card-preview small {
+            color: #be123c;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-top: 3px;
+            opacity: 0.75;
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-pocket::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #3b1325 0%, #220914 100%);
+            -webkit-clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+            clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 0 0 14px 14px;
+        }
+
+        .envelope-pocket::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #18050d 0%, #300f1e 100%);
+            -webkit-clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            border-radius: 0 0 14px 14px;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 102px;
+            background: linear-gradient(180deg, #4b172e 0%, #270b17 100%);
+            -webkit-clip-path: polygon(0 0, 100% 0, 50% 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            -webkit-transform-origin: top;
+            transform-origin: top;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+            z-index: 4;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translate3d(-50%, -50%, 0);
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle at 35% 35%, #f43f5e, #9f1239 75%, #4c0519);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7),
+                        inset 0 2px 4px rgba(255, 255, 255, 0.38),
+                        0 0 22px rgba(225, 29, 72, 0.6);
+            border: 1.5px solid rgba(229, 190, 130, 0.75);
+            transition: transform 0.4s ease, opacity 0.3s ease;
+            color: #fff1f2;
+            font-size: 1.2rem;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            -webkit-transform: rotateX(180deg);
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translate3d(-50%, -50%, 0) scale(0.35);
+        }
+
+        .envelope-wrapper.open .envelope-card-preview {
+            transform: translate3d(0, -64px, 0);
+        }
+
+        /* КНОПКИ */
+        .btn-luxury {
+            min-height: 52px;
+            padding: 15px 36px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #fff;
+            background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+            border: 1px solid rgba(229, 190, 130, 0.6);
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 12px 28px rgba(225, 29, 72, 0.45);
+            transition: transform 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-luxury:active {
+            transform: scale(0.95);
+        }
+
+        .btn-ghost {
+            min-height: 46px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(229, 190, 130, 0.42);
+            color: #e5be82;
+            padding: 12px 28px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-ghost:active {
+            transform: scale(0.95);
+        }
+
+        /* ПИСЬМО */
+        .letter-card {
+            background: linear-gradient(165deg, rgba(40, 13, 25, 0.95) 0%, rgba(16, 5, 10, 0.98) 100%);
+            border: 1px solid rgba(229, 190, 130, 0.4);
+            border-radius: 22px;
+            padding: 38px 22px 32px;
+            box-shadow: 0 28px 55px rgba(0, 0, 0, 0.85);
+            position: relative;
+            width: 100%;
+        }
+
+        .letter-card::before {
+            content: '♥';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            background: #230914;
+            border: 1px solid #e5be82;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e11d48;
+            font-size: 0.95rem;
+        }
+
+        .letter-heading {
+            font-size: 1.95rem;
+            font-weight: 400;
+            color: #fff1f2;
+            margin-bottom: 14px;
+        }
+
+        .letter-divider {
+            width: 56px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5be82, transparent);
+            margin: 0 auto 20px;
+        }
+
+        .letter-body {
+            font-size: 1.18rem;
+            line-height: 1.65;
+            color: #ffe4e8;
+            font-style: italic;
+            margin-bottom: 28px;
+            min-height: 92px;
+        }
+
+        /* РОЗА */
+        .rose-container {
+            position: relative;
+            width: 200px;
+            height: 230px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rose-aura {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.45) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 15px;
+            animation: auraBeat 4s ease-in-out infinite;
+        }
+
+        @keyframes auraBeat {
+            0%, 100% { transform: scale(0.95); opacity: 0.72; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+
+        .rose-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.75));
+        }
+
+        .rose-stem {
+            stroke-dasharray: 240;
+            stroke-dashoffset: 240;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .stage.active .rose-stem {
+            stroke-dashoffset: 0;
+        }
+
+        .rose-leaf {
+            opacity: 0;
+            transform: scale(0.35);
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease;
+        }
+
+        .rose-leaf.leaf-left { transform-origin: 100px 175px; }
+        .rose-leaf.leaf-right { transform-origin: 100px 152px; }
+
+        .stage.active .rose-leaf.leaf-left {
+            opacity: 1;
+            transform: scale(1);
+            transition-delay: 0.6s;
+        }
+
+        .stage.active .rose-leaf.leaf-right {
+            opacity: 1;
+            transform: scale(1);
+            transition-delay: 0.8s;
+        }
+
+        .petal {
+            opacity: 0;
+            transform-origin: 100px 92px;
+            transform: scale(0.2);
+            transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+        }
+
+        .stage.active .petal-1 { opacity: 1; transform: scale(1); transition-delay: 0.35s; }
+        .stage.active .petal-2 { opacity: 1; transform: scale(1); transition-delay: 0.55s; }
+        .stage.active .petal-3 { opacity: 1; transform: scale(1); transition-delay: 0.75s; }
+        .stage.active .petal-4 { opacity: 1; transform: scale(1); transition-delay: 0.95s; }
+        .stage.active .petal-5 { opacity: 1; transform: scale(1); transition-delay: 1.15s; }
+        .stage.active .petal-core { opacity: 1; transform: scale(1); transition-delay: 1.35s; }
+
+        .rose-head-group {
+            transform-origin: 100px 120px;
+            animation: gentleSway 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes gentleSway {
+            0% { transform: rotate(-2deg); }
+            100% { transform: rotate(2.4deg); }
+        }
+
+        .final-name {
+            font-size: 2.5rem;
+            font-weight: 400;
+            background: linear-gradient(135deg, #fff 12%, #e5be82 55%, #fecdd3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .final-wish {
+            font-size: 1.22rem;
+            line-height: 1.5;
+            color: #fff1f2;
+            max-width: 340px;
+            margin: 0 auto 24px;
+        }
+
+        .heart-beat {
+            display: inline-block;
+            color: #e11d48;
+            animation: heartbeat 1.4s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.28); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body style="background:#090306; color:#fff1f2;">
+
+    <div class="ambient-glow"></div>
+    <canvas id="petals-canvas"></canvas>
+
+    <!-- ЭКРАН 1: КОНВЕРТ (ВИДЕН СРАЗУ) -->
+    <div id="stage-1" class="stage visible active">
+        <div class="stage-inner">
+            <span class="subtitle">FOR YOU</span>
+            <h1 class="title-main serif">Sen uchun, Marjona</h1>
+            <p class="desc-muted">kichik bir syurpriz</p>
+
+            <div class="envelope-wrapper" id="envelope">
+                <div class="envelope-body"></div>
+                <div class="envelope-card-preview">
+                    <span class="serif">Marjona uchun ♥</span>
+                    <small>FOR YOU</small>
+                </div>
+                <div class="envelope-pocket"></div>
+                <div class="envelope-flap"></div>
+                <div class="wax-seal">♥</div>
+            </div>
+
+            <button class="btn-luxury" id="btn-open">XATNI OCHISH</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ПИСЬМО -->
+    <div id="stage-2" class="stage">
+        <div class="stage-inner">
+            <div class="letter-card">
+                <span class="subtitle">SEN UCHUN</span>
+                <h2 class="letter-heading serif">Marjona uchun</h2>
+                <div class="letter-divider"></div>
+                <p class="letter-body serif" id="typed-letter"></p>
+                <button class="btn-luxury" id="btn-rose">MO'JIZANI KO'RISH ♥</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: РОЗА -->
+    <div id="stage-3" class="stage">
+        <div class="stage-inner">
+            <span class="subtitle">SEN UCHUN</span>
+
+            <div class="rose-container">
+                <div class="rose-aura"></div>
+                <svg class="rose-svg" viewBox="0 0 200 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="stemGrad" x1="100" y1="115" x2="100" y2="245" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#15803d"/>
+                            <stop offset="50%" stop-color="#166534"/>
+                            <stop offset="100%" stop-color="#052e16"/>
+                        </linearGradient>
+                        <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#22c55e"/>
+                            <stop offset="100%" stop-color="#14532d"/>
+                        </linearGradient>
+                        <radialGradient id="petalOuter" cx="50%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fb7185"/>
+                            <stop offset="55%" stop-color="#e11d48"/>
+                            <stop offset="100%" stop-color="#881337"/>
+                        </radialGradient>
+                        <radialGradient id="petalMid" cx="50%" cy="25%" r="75%">
+                            <stop offset="0%" stop-color="#fda4af"/>
+                            <stop offset="50%" stop-color="#f43f5e"/>
+                            <stop offset="100%" stop-color="#9f1239"/>
+                        </radialGradient>
+                        <radialGradient id="petalInner" cx="50%" cy="20%" r="80%">
+                            <stop offset="0%" stop-color="#ffe4e6"/>
+                            <stop offset="45%" stop-color="#fb7185"/>
+                            <stop offset="100%" stop-color="#be123c"/>
+                        </radialGradient>
+                        <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.8"/>
+                            <stop offset="100%" stop-color="#d97706" stop-opacity="0.2"/>
+                        </linearGradient>
+                    </defs>
+
+                    <path class="rose-stem" d="M100 120 C102 155, 96 195, 100 242" stroke="url(#stemGrad)" stroke-width="5.5" stroke-linecap="round"/>
+
+                    <path class="rose-leaf leaf-left" d="M99 162 L91 157 L99 154 Z" fill="#166534"/>
+                    <path class="rose-leaf leaf-right" d="M101 188 L109 183 L101 180 Z" fill="#166534"/>
+
+                    <g class="rose-leaf leaf-left">
+                        <path d="M99 175 C75 162, 48 168, 42 186 C62 192, 84 188, 99 175 Z" fill="url(#leafGrad)" stroke="#4ade80" stroke-width="0.6" stroke-opacity="0.5"/>
+                        <path d="M97 175 C78 175, 60 179, 46 185" stroke="#86efac" stroke-width="0.8" stroke-opacity="0.55" stroke-linecap="round"/>
+                    </g>
+
+                    <g class="rose-leaf leaf-right">
+                        <path d="M101 152 C125 136, 152 142, 160 160 C140 168, 118 165, 101 152 Z" fill="url(#leafGrad)" stroke="#4ade80" stroke-width="0.6" stroke-opacity="0.5"/>
+                        <path d="M103 152 C122 151, 140 154, 155 159" stroke="#86efac" stroke-width="0.8" stroke-opacity="0.55" stroke-linecap="round"/>
+                    </g>
+
+                    <g class="rose-head-group">
+                        <path class="petal petal-1" d="M100 122 C82 128, 70 120, 68 110 C80 112, 90 115, 100 122 Z" fill="#15803d"/>
+                        <path class="petal petal-1" d="M100 122 C118 128, 130 120, 132 110 C120 112, 110 115, 100 122 Z" fill="#15803d"/>
+
+                        <path class="petal petal-2" d="M100 120 C56 122, 42 84, 66 62 C80 50, 95 62, 100 76 C105 62, 120 50, 134 62 C158 84, 144 122, 100 120 Z" fill="url(#petalOuter)" stroke="url(#goldRim)" stroke-width="0.9"/>
+
+                        <path class="petal petal-3" d="M98 118 C62 114, 54 74, 78 54 C90 44, 102 58, 102 82 Z" fill="url(#petalMid)" stroke="url(#goldRim)" stroke-width="0.8"/>
+                        <path class="petal petal-4" d="M102 118 C138 114, 146 74, 122 54 C110 44, 98 58, 98 82 Z" fill="url(#petalMid)" stroke="url(#goldRim)" stroke-width="0.8"/>
+
+                        <path class="petal petal-5" d="M100 115 C74 110, 70 72, 100 50 C130 72, 126 110, 100 115 Z" fill="url(#petalInner)" stroke="url(#goldRim)" stroke-width="0.9"/>
+
+                        <g class="petal petal-core">
+                            <path d="M100 96 C86 92, 84 72, 100 62 C116 72, 114 92, 100 96 Z" fill="#be123c" stroke="#ffe4e6" stroke-width="0.7" stroke-opacity="0.7"/>
+                            <path d="M93 78 C96 70, 106 70, 107 79 C108 86, 97 88, 95 81" stroke="#ffe4e6" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+
+            <h2 class="final-name serif">Marjona</h2>
+            <p class="final-wish serif">
+                Har bir kuning quvonch va chiroyli lahzalarga to'la bo'lsin. <span class="heart-beat">♥</span>
+            </p>
+
+            <button class="btn-ghost" id="btn-reset">QAYTA KO'RISH</button>
+        </div>
+    </div>
+
+    <script>
+        var letterText = "“Har bir kuning quvonch va chiroyli lahzalarga to'la bo'lsin. Sen eng go'zal va samimiy tilaklarga loyiqsan.”";
+        var isEnvelopeOpened = false;
+        var typingTimer = null;
+        var petalIntensity = 18;
+
+        function switchStage(fromId, toId) {
+            var fromEl = document.getElementById(fromId);
+            var toEl = document.getElementById(toId);
+            fromEl.classList.remove('active');
+            setTimeout(function() {
+                fromEl.classList.remove('visible');
+                toEl.classList.add('visible');
+                setTimeout(function() {
+                    toEl.classList.add('active');
+                }, 30);
+            }, 420);
+        }
+
+        function typeLetterText() {
+            var target = document.getElementById('typed-letter');
+            target.textContent = '';
+            clearInterval(typingTimer);
+            var idx = 0;
+            typingTimer = setInterval(function() {
+                if (idx < letterText.length) {
+                    target.textContent += letterText.charAt(idx);
+                    idx++;
+                } else {
+                    clearInterval(typingTimer);
+                }
+            }, 32);
+        }
+
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+            document.getElementById('envelope').classList.add('open');
+            burstPetals(16);
+
+            setTimeout(function() {
+                switchStage('stage-1', 'stage-2');
+                setTimeout(typeLetterText, 480);
+            }, 850);
+        }
+
+        function showRose() {
+            burstPetals(28);
+            petalIntensity = 34;
+            syncPetalsCount();
+            switchStage('stage-2', 'stage-3');
+        }
+
+        function resetExperience() {
+            isEnvelopeOpened = false;
+            clearInterval(typingTimer);
+            petalIntensity = 18;
+            syncPetalsCount();
+
+            var s3 = document.getElementById('stage-3');
+            var s1 = document.getElementById('stage-1');
+            s3.classList.remove('active');
+            setTimeout(function() {
+                s3.classList.remove('visible');
+                document.getElementById('envelope').classList.remove('open');
+                s1.classList.add('visible');
+                setTimeout(function() {
+                    s1.classList.add('active');
+                }, 30);
+            }, 420);
+        }
+
+        document.getElementById('envelope').addEventListener('click', openEnvelope);
+        document.getElementById('btn-open').addEventListener('click', openEnvelope);
+        document.getElementById('btn-rose').addEventListener('click', showRose);
+        document.getElementById('btn-reset').addEventListener('click', resetExperience);
+
+        var canvas = document.getElementById('petals-canvas');
+        var ctx = canvas.getContext('2d');
+        var width, height, dpr;
+        var particles = [];
+
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function Petal(isBurst) {
+            this.reset(isBurst);
+        }
+
+        Petal.prototype.reset = function(isBurst) {
+            this.isSpark = Math.random() < 0.35;
+            if (isBurst) {
+                this.x = width / 2 + (Math.random() - 0.5) * 100;
+                this.y = height / 2 + (Math.random() - 0.5) * 70;
+                this.vx = (Math.random() - 0.5) * 4.8;
+                this.vy = -Math.random() * 4 - 1;
+            } else {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height;
+                this.vx = (Math.random() - 0.5) * 0.7;
+                this.vy = Math.random() * 1.1 + 0.45;
+            }
+
+            this.size = this.isSpark ? Math.random() * 2 + 1 : Math.random() * 6.5 + 4.5;
+            this.angle = Math.random() * Math.PI * 2;
+            this.spin = (Math.random() - 0.5) * 0.03;
+            this.swayOffset = Math.random() * Math.PI * 2;
+            this.opacity = Math.random() * 0.5 + 0.32;
+
+            var roseColors = [
+                'rgba(225, 29, 72,',
+                'rgba(244, 63, 94,',
+                'rgba(251, 113, 133,',
+                'rgba(159, 18, 57,'
+            ];
+            this.color = this.isSpark
+                ? 'rgba(229, 190, 130,'
+                : roseColors[Math.floor(Math.random() * roseColors.length)];
+        };
+
+        Petal.prototype.update = function(time) {
+            this.y += this.vy;
+            this.x += this.vx + Math.sin(time * 0.0015 + this.swayOffset) * 0.45;
+            this.angle += this.spin;
+
+            if (this.vy < 0.55) {
+                this.vy += 0.06;
+            }
+            this.vx *= 0.99;
+
+            if (this.y > height + 20) {
+                this.reset(false);
+                this.y = -15;
+            }
+        };
+
+        Petal.prototype.draw = function() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+
+            if (this.isSpark) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + this.opacity + ')';
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size);
+                ctx.bezierCurveTo(this.size, -this.size, this.size, this.size * 0.6, 0, this.size);
+                ctx.bezierCurveTo(-this.size, this.size * 0.6, -this.size, -this.size, 0, -this.size);
+                ctx.fillStyle = this.color + this.opacity + ')';
+                ctx.fill();
+            }
+
+            ctx.restore();
+        };
+
+        function initParticles() {
+            particles = [];
+            for (var i = 0; i < petalIntensity; i++) {
+                var p = new Petal(false);
+                p.y = Math.random() * height;
+                particles.push(p);
+            }
+        }
+
+        function syncPetalsCount() {
+            while (particles.length < petalIntensity) {
+                particles.push(new Petal(false));
+            }
+            if (particles.length > petalIntensity + 20) {
+                particles.splice(petalIntensity);
+            }
+        }
+
+        function burstPetals(count) {
+            for (var i = 0; i < count; i++) {
+                particles.push(new Petal(true));
+            }
+        }
+
+        function animate(time) {
+            ctx.clearRect(0, 0, width, height);
+            for (var i = 0; i < particles.length; i++) {
+                particles[i].update(time);
+                particles[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
